@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4b0082">
+  <link rel="icon" href="data:,">
+  <title>PurpleCBT Pro — Exam & Classroom App</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --primary: #6a0dad;
+      --primary-dark: #4b0082;
+      --primary-light: #f3e5f5;
+      --accent: #9c27b0;
+      --green: #15803d;
+      --red: #b91c1c;
+      --bg: #f8f5fc;
+      --card: #fff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #eadcf8;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    header {
+      position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between;
+      align-items: center; gap: 12px; padding: 14px max(20px, calc((100% - 1040px) / 2));
+      color: #fff; background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      box-shadow: 0 2px 8px #0002;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; background: #ffffff30; font-size: .82rem; }
+    .container { max-width: 1000px; margin: 24px auto; padding: 0 16px 48px; }
+    .card { padding: 22px; margin-bottom: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); box-shadow: 0 4px 15px #6a0dad12; }
+    h2, h3 { margin: 0 0 12px; color: var(--primary-dark); line-height: 1.25; }
+    h2 { font-size: 1.45rem; } h3 { font-size: 1.15rem; }
+    p { margin: 8px 0 14px; }
+    .muted { color: var(--muted); }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border: 1px solid transparent; border-radius: 8px; background: var(--primary); color: white; font-weight: 650; transition: background .15s, transform .15s; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible, .option-btn:focus-visible, .q-num:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #c084fc; outline-offset: 2px; }
+    .btn-outline { color: var(--primary); background: white; border-color: var(--primary); }
+    .btn-outline:hover { color: var(--primary-dark); background: var(--primary-light); }
+    .btn-green { background: var(--green); } .btn-green:hover { background: #166534; }
+    .btn-red { background: var(--red); } .btn-red:hover { background: #991b1b; }
+    .btn-sm { padding: 7px 11px; font-size: .88rem; }
+    input[type="text"], select { width: 100%; margin: 8px 0 12px; padding: 11px 12px; border: 1px solid #c4b5d5; border-radius: 8px; background: white; }
+    .hidden { display: none !important; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .subject-box { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 12px; border: 1px solid #e9d5ff; border-radius: 10px; cursor: pointer; }
+    .subject-box:has(input:checked) { border: 2px solid var(--primary); background: var(--primary-light); font-weight: 650; }
+    .subject-box input { accent-color: var(--primary); width: 18px; height: 18px; }
+    .tab-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    .tab-bar .btn.active { box-shadow: inset 0 0 0 2px #fff8; }
+    .lesson-content { line-height: 1.7; }
+    .lesson-content h4 { color: var(--primary-dark); margin: 14px 0 4px; }
+    .formula-box, .callout { padding: 12px 15px; margin: 12px 0; border-left: 4px solid var(--primary); border-radius: 0 8px 8px 0; background: #faf5ff; }
+    .callout { border-color: #16a34a; background: #f0fdf4; color: #166534; }
+    .exam-top { padding-bottom: 12px; border-bottom: 2px solid var(--primary-light); }
+    .option-btn { display: block; width: 100%; padding: 12px 14px; margin: 9px 0; border: 2px solid #e5e7eb; border-radius: 10px; text-align: left; background: white; }
+    .option-btn:hover { border-color: var(--accent); background: #fdf4ff; }
+    .option-btn.selected { border-color: var(--primary); background: var(--primary-light); }
+    .option-btn.correct { border-color: var(--green); background: #dcfce7; color: #14532d; }
+    .option-btn.wrong { border-color: var(--red); background: #fee2e2; color: #7f1d1d; }
+    .option-btn:disabled { cursor: default; }
+    .q-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .q-num { width: 38px; height: 38px; border: 1px solid #cbd5e1; border-radius: 8px; background: white; font-weight: 650; }
+    .q-num.answered { border-color: var(--green); background: var(--green); color: white; }
+    .q-num.active { border-color: var(--primary); background: var(--primary); color: white; }
+    .q-num.review-correct { border-color: var(--green); background: #dcfce7; color: #14532d; }
+    .q-num.review-wrong { border-color: var(--red); background: #fee2e2; color: #7f1d1d; }
+    .explanation-box { margin-top: 12px; padding: 12px; border: 1px solid #86efac; border-radius: 8px; background: #f0fdf4; color: #166534; }
+    .history-item { padding: 12px 0; border-bottom: 1px solid #eee; }
+    .history-item:last-child { border-bottom: 0; }
+    .calc-modal { position: fixed; right: 18px; bottom: 18px; z-index: 20; width: min(280px, calc(100vw - 36px)); padding: 14px; border-radius: 14px; background: #2e1065; color: white; box-shadow: 0 10px 25px #0005; }
+    .calc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .calc-display { width: 100%; margin-bottom: 10px; padding: 10px; border: 0; border-radius: 6px; background: #1e1b4b; color: #4ade80; text-align: right; font-size: 1.3rem; }
+    .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .calc-keys button { min-height: 42px; border: 0; border-radius: 6px; background: #4c1d95; color: white; font-weight: 700; }
+    .calc-keys button:hover { background: #6d28d9; }
+    footer { padding: 12px; text-align: center; color: var(--muted); font-size: .86rem; }
+    @media (max-width: 560px) {
+      header { padding: 12px 14px; } header h1 { font-size: 1rem; }
+      .header-actions .badge { display: none; }
+      .card { padding: 17px; }
+      .tab-bar > button { flex: 1 1 100%; }
+      .calc-modal { right: 10px; bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎓 PurpleCBT Pro</h1>
+    <div class="header-actions">
+      <span id="statusBadge" class="badge">Free Trial Mode</span>
+      <button class="btn btn-sm" style="background:#9333ea" type="button" onclick="toggleCalc()" aria-controls="calcModal" aria-expanded="false">🧮 Calc</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="activationScreen" class="card" aria-labelledby="welcomeTitle">
+      <h2 id="welcomeTitle">Welcome to PurpleCBT &amp; Classroom</h2>
+      <p>Prepare for JAMB, WAEC &amp; NECO with classroom notes, formulas, audio read-aloud, and CBT practice.</p>
+      <label for="codeInput"><strong>Enter activation code for full access:</strong></label>
+      <input type="text" id="codeInput" placeholder="Enter code (e.g. PURPLE2026)" autocomplete="off">
+      <div class="row">
+        <button class="btn" type="button" onclick="activateApp()">🔓 Activate Full App</button>
+        <button class="btn btn-outline" type="button" onclick="startTrial()">▶ Continue with Free Trial</button>
+      </div>
+      <p id="activationMsg" role="status" aria-live="polite"></p>
+      <p class="muted"><small>Demo activation code: <strong>PURPLE2026</strong>. Activation is stored on this device.</small></p>
+    </section>
+
+    <section id="dashboardScreen" class="hidden">
+      <div class="card">
+        <div class="row">
+          <h2>Student Dashboard</h2>
+          <button class="btn btn-outline btn-sm" type="button" onclick="showActivation()">🔑 Activation Status</button>
+        </div>
+        <nav class="tab-bar" aria-label="Dashboard sections">
+          <button class="btn active" type="button" data-section="classroomSection" onclick="openSection('classroomSection')">📚 Classroom &amp; Formulas</button>
+          <button class="btn btn-outline" type="button" data-section="cbtSetupSection" onclick="openSection('cbtSetupSection')">📝 CBT Exam / Study Mode</button>
+          <button class="btn btn-outline" type="button" data-section="historySection" onclick="openSection('historySection')">📊 Score History</button>
+        </nav>
+      </div>
+
+      <section id="classroomSection" class="card">
+        <div class="row">
+          <h3>📚 Classroom Notes &amp; Formulas</h3>
+          <div class="row">
+            <button class="btn btn-sm btn-green" type="button" onclick="readClassroomAloud()">🔊 Read Lesson Aloud</button>
+            <button class="btn btn-sm btn-red" type="button" onclick="stopSpeech()">⏹ Stop Audio</button>
+          </div>
+        </div>
+        <label for="lessonSelect">Choose subject lesson:</label>
+        <select id="lessonSelect" onchange="renderLesson()">
+          <option value="Mathematics">Mathematics: Quadratic Equations &amp; Mensuration</option>
+          <option value="Physics">Physics: Motion, Force &amp; Energy</option>
+          <option value="Biology">Biology: Cell Structure &amp; Photosynthesis</option>
+          <option value="English">Use of English: Concord &amp; Oral Vowels</option>
+        </select>
+        <div id="lessonContent" class="lesson-content"></div>
+        <hr style="border:0;border-top:1px solid #eee;margin:20px 0">
+        <button class="btn" type="button" onclick="startTopicQuiz()">✅ Take Practice Test on This Topic</button>
+      </section>
+
+      <section id="cbtSetupSection" class="card hidden">
+        <h3>📝 Configure CBT Practice</h3>
+        <p>Select up to 4 subjects (just like UTME / SSCE):</p>
+        <div class="grid-2" id="subjectGrid"></div>
+        <div class="grid-2" style="margin-top:15px">
+          <div>
+            <label for="modeSelect"><strong>Select mode:</strong></label>
+            <select id="modeSelect">
+              <option value="exam">Exam Mode (Timed + Calculator + Final Review)</option>
+              <option value="study">Study Mode (No Timer + Instant Explanations)</option>
+            </select>
+          </div>
+          <div>
+            <label for="timeSelect"><strong>Timer (minutes):</strong></label>
+            <select id="timeSelect">
+              <option value="5">5 Minutes (Quick Drill)</option>
+              <option value="15">15 Minutes</option>
+              <option value="30">30 Minutes</option>
+            </select>
+          </div>
+        </div>
+        <p id="setupMsg" class="muted" role="status" aria-live="polite">Choose at least one subject to begin.</p>
+        <button class="btn" style="width:100%" type="button" onclick="startCBT()">🚀 Start CBT Session</button>
+      </section>
+
+      <section id="historySection" class="card hidden">
+        <h3>📊 Past Performance Records</h3>
+        <div id="historyList"></div>
+      </section>
+    </section>
+
+    <section id="examScreen" class="card hidden" aria-live="polite">
+      <div class="row exam-top">
+        <div>
+          <span id="examSubjectBadge" class="badge" style="background:var(--primary);color:white">Subject</span>
+          <strong id="questionCounter" style="margin-left:8px">Question 1 of 1</strong>
+        </div>
+        <div class="row">
+          <span id="timerDisplay" style="font-weight:bold;color:var(--red);font-size:1.1rem">⏱ 05:00</span>
+          <button class="btn btn-sm btn-green" type="button" onclick="readCurrentQuestion()">🔊 Read Aloud</button>
+        </div>
+      </div>
+      <p id="questionText" style="font-size:1.08rem;font-weight:600;margin-top:18px"></p>
+      <div id="optionsContainer"></div>
+      <div id="explanationContainer"></div>
+      <div class="row" style="margin-top:18px">
+        <button id="prevBtn" class="btn btn-outline" type="button" onclick="moveQuestion(-1)">← Previous</button>
+        <button id="nextBtn" class="btn" type="button" onclick="moveQuestion(1)">Next →</button>
+        <button id="submitBtn" class="btn btn-green hidden" type="button" onclick="submitExam()">Submit &amp; Finish</button>
+      </div>
+      <div id="questionGrid" class="q-grid" aria-label="Question navigation"></div>
+    </section>
+
+    <section id="resultScreen" class="card hidden" aria-labelledby="resultTitle">
+      <h2 id="resultTitle">Session Complete</h2>
+      <p id="resultSummary"></p>
+      <div id="reviewList"></div>
+      <div class="row" style="margin-top:18px">
+        <button class="btn" type="button" onclick="returnToDashboard()">Back to Dashboard</button>
+        <button class="btn btn-outline" type="button" onclick="openSection('historySection');returnToDashboard()">View Score History</button>
+      </div>
+    </section>
+  </main>
+
+  <aside id="calcModal" class="calc-modal hidden" aria-label="Calculator">
+    <div class="calc-head"><strong>Calculator</strong><button class="btn btn-sm" type="button" onclick="toggleCalc()" aria-label="Close calculator">✕</button></div>
+    <input id="calcDisplay" class="calc-display" type="text" value="0" aria-label="Calculator display" readonly>
+    <div class="calc-keys">
+      <button type="button" onclick="calcClear()">C</button><button type="button" onclick="calcInput('/')">÷</button><button type="button" onclick="calcInput('*')">×</button><button type="button" onclick="calcBackspace()">⌫</button>
+      <button type="button" onclick="calcInput('7')">7</button><button type="button" onclick="calcInput('8')">8</button><button type="button" onclick="calcInput('9')">9</button><button type="button" onclick="calcInput('-')">−</button>
+      <button type="button" onclick="calcInput('4')">4</button><button type="button" onclick="calcInput('5')">5</button><button type="button" onclick="calcInput('6')">6</button><button type="button" onclick="calcInput('+')">+</button>
+      <button type="button" onclick="calcInput('1')">1</button><button type="button" onclick="calcInput('2')">2</button><button type="button" onclick="calcInput('3')">3</button><button type="button" onclick="calcEquals()" style="grid-row:span 2;background:#7e22ce">=</button>
+      <button type="button" onclick="calcInput('0')" style="grid-column:span 2">0</button><button type="button" onclick="calcInput('.')">.</button>
+    </div>
+  </aside>
+  <footer>PurpleCBT Pro · Practice makes progress</footer>
+
+  <script>
+    "use strict";
+    const subjects = ["Mathematics", "Physics", "Biology", "English"];
+    const lessons = {
+      Mathematics: `<h4>Quadratic equations</h4><p>A quadratic equation has the form <strong>ax² + bx + c = 0</strong>, where a ≠ 0. Its roots are the values of x that satisfy the equation.</p><div class="formula-box">Quadratic formula: x = (−b ± √(b² − 4ac)) / 2a<br>Discriminant: Δ = b² − 4ac</div><p>If Δ is positive there are two distinct real roots; if Δ is zero there is one repeated real root; if Δ is negative there are no real roots.</p><h4>Mensuration</h4><p>For a circle, area = πr² and circumference = 2πr. For a cylinder, volume = πr²h. Use consistent units throughout a calculation.</p>`,
+      Physics: `<h4>Motion</h4><p>Speed is distance travelled per unit time. Velocity is displacement per unit time and includes direction. Acceleration describes the rate of change of velocity.</p><div class="formula-box">v = u + at<br>s = ut + ½at²<br>v² = u² + 2as</div><h4>Force and energy</h4><p>Newton's second law relates resultant force, mass, and acceleration. Work transfers energy when a force moves an object.</p><div class="formula-box">F = ma &nbsp; · &nbsp; Work = Fd &nbsp; · &nbsp; Kinetic energy = ½mv²</div>`,
+      Biology: `<h4>Cell structure</h4><p>The cell membrane controls movement of substances into and out of the cell. The nucleus contains genetic material; mitochondria release energy through respiration. Plant cells also have a cellulose cell wall and chloroplasts.</p><h4>Photosynthesis</h4><p>Green plants use light energy absorbed by chlorophyll to make glucose from carbon dioxide and water, releasing oxygen.</p><div class="formula-box">Carbon dioxide + water —(light, chlorophyll)→ glucose + oxygen</div><p>Light intensity, carbon dioxide concentration, and temperature can limit the rate of photosynthesis.</p>`,
+      English: `<h4>Concord</h4><p>Concord is agreement between grammatical elements. A singular subject normally takes a singular verb, while a plural subject takes a plural verb.</p><div class="formula-box">The student <strong>writes</strong>. &nbsp; The students <strong>write</strong>.<br>With “neither … nor”, the verb usually agrees with the nearer subject.</div><h4>Oral vowels</h4><p>English vowel sounds are made with an open vocal tract. Vowel length and the position of the tongue help distinguish sounds; listen for the difference between short and long vowel pairs.</p>`
+    };
+    const questionBank = {
+      Mathematics: [
+        { q: "Solve x² − 5x + 6 = 0.", options: ["x = 2 or x = 3", "x = −2 or x = −3", "x = 1 or x = 6", "x = −1 or x = −6"], answer: 0, explanation: "Factor the expression: (x − 2)(x − 3) = 0, so x = 2 or x = 3." },
+        { q: "What is the area of a circle with radius 7 cm? Use π = 22/7.", options: ["44 cm²", "154 cm²", "308 cm²", "49 cm²"], answer: 1, explanation: "Area = πr² = (22/7) × 7² = 154 cm²." },
+        { q: "What is the discriminant of 2x² + 3x + 1 = 0?", options: ["1", "5", "−1", "17"], answer: 0, explanation: "Δ = b² − 4ac = 3² − 4(2)(1) = 1." }
+      ],
+      Physics: [
+        { q: "A car travels 100 m in 5 s. What is its average speed?", options: ["20 m/s", "50 m/s", "95 m/s", "500 m/s"], answer: 0, explanation: "Average speed = distance ÷ time = 100 ÷ 5 = 20 m/s." },
+        { q: "What force accelerates a 2 kg object at 3 m/s²?", options: ["1.5 N", "5 N", "6 N", "9 N"], answer: 2, explanation: "Newton's second law gives F = ma = 2 × 3 = 6 N." },
+        { q: "Which quantity is measured in joules?", options: ["Force", "Energy", "Acceleration", "Power"], answer: 1, explanation: "The joule (J) is the SI unit of work and energy." }
+      ],
+      Biology: [
+        { q: "Which organelle is the main site of aerobic respiration?", options: ["Nucleus", "Ribosome", "Mitochondrion", "Vacuole"], answer: 2, explanation: "Mitochondria are the main site of aerobic respiration and ATP production." },
+        { q: "Which gas is released during photosynthesis?", options: ["Carbon dioxide", "Nitrogen", "Oxygen", "Hydrogen"], answer: 2, explanation: "Oxygen is released when water molecules are split during photosynthesis." },
+        { q: "What controls the movement of substances into and out of a cell?", options: ["Cell membrane", "Cell wall", "Cytoplasm", "Chlorophyll"], answer: 0, explanation: "The selectively permeable cell membrane regulates movement into and out of the cell." }
+      ],
+      English: [
+        { q: "Choose the correct verb: “Each of the players ___ ready.”", options: ["are", "were", "is", "have"], answer: 2, explanation: "“Each” is singular, so it takes the singular verb “is”." },
+        { q: "Choose the sentence with correct subject–verb agreement.", options: ["The list of items are on the desk.", "The list of items is on the desk.", "The lists of item is on the desk.", "The list of items were on the desk."], answer: 1, explanation: "The subject is “list” (singular); “of items” is a modifying phrase." },
+        { q: "Which one is a vowel letter in English?", options: ["B", "E", "T", "G"], answer: 1, explanation: "The vowel letters are A, E, I, O, and U." }
+      ]
+    };
+
+    let session = null;
+    let timerId = null;
+    let calcValue = "0", calcStored = null, calcOperator = null, calcNewInput = false;
+    const $ = id => document.getElementById(id);
+
+    function activateApp() {
+      if ($("codeInput").value.trim().toUpperCase() !== "PURPLE2026") {
+        $("activationMsg").textContent = "That code was not recognized. Check it and try again, or continue with the free trial.";
+        $("activationMsg").style.color = "var(--red)";
+        return;
+      }
+      localStorage.setItem("purplecbt-access", "full");
+      enterApp("Full Access");
+    }
+    function startTrial() {
+      localStorage.setItem("purplecbt-access", "trial");
+      enterApp("Free Trial Mode");
+    }
+    function enterApp(status) {
+      $("statusBadge").textContent = status;
+      $("activationScreen").classList.add("hidden");
+      $("dashboardScreen").classList.remove("hidden");
+      renderLesson();
+      renderSubjectChoices();
+      renderHistory();
+      openSection("classroomSection");
+    }
+    function showActivation() {
+      const current = localStorage.getItem("purplecbt-access");
+      $("activationMsg").textContent = current === "full" ? "Full access is active on this device." : "You are using the free trial on this device.";
+      $("activationMsg").style.color = "var(--primary-dark)";
+      $("activationScreen").classList.remove("hidden");
+      $("dashboardScreen").classList.add("hidden");
+    }
+    function openSection(id) {
+      ["classroomSection", "cbtSetupSection", "historySection"].forEach(section => $(section).classList.toggle("hidden", section !== id));
+      document.querySelectorAll(".tab-bar [data-section]").forEach(button => {
+        const active = button.dataset.section === id;
+        button.classList.toggle("active", active);
+        button.classList.toggle("btn-outline", !active);
+      });
+      if (id === "historySection") renderHistory();
+      if (id === "cbtSetupSection") updateSubjectCount();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function renderLesson() { $("lessonContent").innerHTML = lessons[$("lessonSelect").value]; }
+    function renderSubjectChoices() {
+      $("subjectGrid").innerHTML = subjects.map(subject => `<label class="subject-box"><input type="checkbox" name="subject" value="${subject}" onchange="updateSubjectCount()"><span>${subject}</span></label>`).join("");
+    }
+    function updateSubjectCount() {
+      const chosen = [...document.querySelectorAll('input[name="subject"]:checked')];
+      document.querySelectorAll('input[name="subject"]').forEach(input => { input.disabled = chosen.length >= 4 && !input.checked; });
+      $("setupMsg").textContent = chosen.length ? `${chosen.length} subject${chosen.length === 1 ? "" : "s"} selected. Each subject has 3 practice questions.` : "Choose at least one subject to begin.";
+    }
+    function startCBT() {
+      const chosen = [...document.querySelectorAll('input[name="subject"]:checked')].map(input => input.value);
+      if (!chosen.length) { $("setupMsg").textContent = "Select at least one subject before starting."; return; }
+      const questions = chosen.flatMap(subject => questionBank[subject].map(item => ({ ...item, subject })));
+      beginSession(questions, $("modeSelect").value, false);
+    }
+    function startTopicQuiz() {
+      const subject = $("lessonSelect").value;
+      beginSession(questionBank[subject].map(item => ({ ...item, subject })), "study", true);
+    }
+    function beginSession(questions, mode, topicQuiz) {
+      clearInterval(timerId);
+      stopSpeech();
+      session = { questions, answers: Array(questions.length).fill(null), index: 0, mode, topicQuiz, submitted: false, remaining: Number($("timeSelect").value) * 60 };
+      $("dashboardScreen").classList.add("hidden");
+      $("resultScreen").classList.add("hidden");
+      $("examScreen").classList.remove("hidden");
+      $("timerDisplay").classList.toggle("hidden", mode === "study");
+      renderQuestion();
+      if (mode === "exam") {
+        updateTimer();
+        timerId = setInterval(() => {
+          session.remaining -= 1;
+          updateTimer();
+          if (session.remaining <= 0) submitExam(true);
+        }, 1000);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function updateTimer() {
+      const mins = Math.floor(session.remaining / 60).toString().padStart(2, "0");
+      const secs = (session.remaining % 60).toString().padStart(2, "0");
+      $("timerDisplay").textContent = `⏱ ${mins}:${secs}`;
+      $("timerDisplay").style.color = session.remaining <= 60 ? "var(--red)" : "var(--primary-dark)";
+    }
+    function renderQuestion() {
+      if (!session) return;
+      const item = session.questions[session.index];
+      $("examSubjectBadge").textContent = item.subject;
+      $("questionCounter").textContent = `Question ${session.index + 1} of ${session.questions.length}`;
+      $("questionText").textContent = item.q;
+      $("optionsContainer").innerHTML = item.options.map((option, i) => {
+        const selected = session.answers[session.index] === i;
+        let state = selected ? " selected" : "";
+        if (session.submitted || (session.mode === "study" && selected !== null && selected)) {
+          if (i === item.answer) state = " correct";
+          else if (selected) state = " wrong";
+        }
+        return `<button class="option-btn${state}" type="button" ${session.submitted || (session.mode === "study" && session.answers[session.index] !== null) ? "disabled" : ""} onclick="chooseAnswer(${i})">${String.fromCharCode(65 + i)}. ${option}</button>`;
+      }).join("");
+      const shouldExplain = session.submitted || (session.mode === "study" && session.answers[session.index] !== null);
+      $("explanationContainer").innerHTML = shouldExplain ? `<div class="explanation-box"><strong>${session.answers[session.index] === item.answer ? "Correct!" : "Review:"}</strong> ${item.explanation}</div>` : "";
+      $("prevBtn").disabled = session.index === 0;
+      $("nextBtn").classList.toggle("hidden", session.index === session.questions.length - 1);
+      $("submitBtn").classList.toggle("hidden", session.submitted || session.mode === "study");
+      $("questionGrid").innerHTML = session.questions.map((question, i) => {
+        let state = session.answers[i] !== null ? " answered" : "";
+        if (session.submitted) state = session.answers[i] === question.answer ? " review-correct" : " review-wrong";
+        if (i === session.index) state += " active";
+        return `<button type="button" class="q-num${state}" aria-label="Go to question ${i + 1}" onclick="goToQuestion(${i})">${i + 1}</button>`;
+      }).join("");
+      if (session.mode === "study" && session.index === session.questions.length - 1) {
+        $("submitBtn").classList.remove("hidden");
+        $("submitBtn").textContent = "Finish Study Session";
+      } else {
+        $("submitBtn").textContent = "Submit & Finish";
+      }
+    }
+    function chooseAnswer(index) {
+      if (!session || session.submitted) return;
+      session.answers[session.index] = index;
+      renderQuestion();
+    }
+    function goToQuestion(index) {
+      if (!session || index < 0 || index >= session.questions.length) return;
+      session.index = index; renderQuestion();
+    }
+    function moveQuestion(step) {
+      if (!session) return;
+      session.index = Math.min(session.questions.length - 1, Math.max(0, session.index + step));
+      renderQuestion();
+    }
+    function submitExam(expired = false) {
+      if (!session || session.submitted) return;
+      session.submitted = true;
+      clearInterval(timerId);
+      const score = session.answers.reduce((sum, answer, index) => sum + (answer === session.questions[index].answer ? 1 : 0), 0);
+      const entry = {
+        date: new Date().toISOString(),
+        mode: session.mode === "study" ? "Study" : "Exam",
+        subjects: [...new Set(session.questions.map(item => item.subject))].join(", "),
+        score, total: session.questions.length
+      };
+      const history = JSON.parse(localStorage.getItem("purplecbt-history") || "[]");
+      history.unshift(entry);
+      localStorage.setItem("purplecbt-history", JSON.stringify(history.slice(0, 30)));
+      $("examScreen").classList.add("hidden");
+      $("resultScreen").classList.remove("hidden");
+      $("resultSummary").textContent = `${expired ? "Time is up. " : ""}You scored ${score} out of ${session.questions.length} (${Math.round(score / session.questions.length * 100)}%) in ${entry.mode} Mode. Subjects: ${entry.subjects}.`;
+      $("reviewList").innerHTML = session.questions.map((item, index) => {
+        const chosen = session.answers[index];
+        const answerText = chosen === null ? "Not answered" : item.options[chosen];
+        return `<div class="history-item"><strong>${index + 1}. ${item.subject}: ${item.q}</strong><p class="muted">Your answer: ${answerText}${chosen === item.answer ? " ✓" : `<br>Correct answer: ${item.options[item.answer]}`}</p><p>${item.explanation}</p></div>`;
+      }).join("");
+      renderHistory();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function returnToDashboard() {
+      clearInterval(timerId);
+      session = null;
+      $("examScreen").classList.add("hidden");
+      $("resultScreen").classList.add("hidden");
+      $("dashboardScreen").classList.remove("hidden");
+      renderHistory();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function renderHistory() {
+      const history = JSON.parse(localStorage.getItem("purplecbt-history") || "[]");
+      $("historyList").innerHTML = history.length ? history.map(item => {
+        const date = new Date(item.date).toLocaleString();
+        const percent = Math.round(item.score / item.total * 100);
+        return `<div class="history-item"><div class="row"><strong>${item.mode} · ${item.score}/${item.total} (${percent}%)</strong><span class="muted">${date}</span></div><div class="muted">${item.subjects}</div></div>`;
+      }).join("") : `<p class="muted">No tests taken yet. Start a practice session!</p>`;
+    }
+    function speak(text) {
+      if (!("speechSynthesis" in window)) { alert("Audio read-aloud is not supported in this browser."); return; }
+      stopSpeech();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.95;
+      speechSynthesis.speak(utterance);
+    }
+    function readClassroomAloud() { speak($("lessonContent").innerText); }
+    function readCurrentQuestion() {
+      if (!session) return;
+      const item = session.questions[session.index];
+      speak(`${item.subject}. ${item.q}. ${item.options.map((option, i) => `${String.fromCharCode(65 + i)}: ${option}`).join(". ")}`);
+    }
+    function stopSpeech() { if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+    function toggleCalc() {
+      const modal = $("calcModal");
+      const show = modal.classList.contains("hidden");
+      modal.classList.toggle("hidden", !show);
+      document.querySelector('header button[aria-controls="calcModal"]').setAttribute("aria-expanded", String(show));
+    }
+    function calcRender() { $("calcDisplay").value = calcValue; }
+    function calcInput(value) {
+      if ("0123456789.".includes(value) && value.length === 1) {
+        if (calcNewInput || calcValue === "0") calcValue = value === "." ? "0." : value;
+        else if (value !== "." || !calcValue.includes(".")) calcValue += value;
+        calcNewInput = false;
+      } else {
+        if (calcOperator && !calcNewInput) calcEquals();
+        calcStored = Number(calcValue);
+        calcOperator = value;
+        calcNewInput = true;
+      }
+      calcRender();
+    }
+    function calcEquals() {
+      if (calcOperator === null || calcStored === null) return;
+      const current = Number(calcValue);
+      let result;
+      if (calcOperator === "+") result = calcStored + current;
+      if (calcOperator === "-") result = calcStored - current;
+      if (calcOperator === "*") result = calcStored * current;
+      if (calcOperator === "/") result = current === 0 ? NaN : calcStored / current;
+      calcValue = Number.isFinite(result) ? String(Number(result.toPrecision(10))) : "Error";
+      calcOperator = null; calcStored = null; calcNewInput = true; calcRender();
+    }
+    function calcClear() { calcValue = "0"; calcStored = null; calcOperator = null; calcNewInput = false; calcRender(); }
+    function calcBackspace() {
+      if (calcNewInput || calcValue === "Error") { calcValue = "0"; calcNewInput = false; }
+      else calcValue = calcValue.length > 1 ? calcValue.slice(0, -1) : "0";
+      calcRender();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const access = localStorage.getItem("purplecbt-access");
+      if (access) enterApp(access === "full" ? "Full Access" : "Free Trial Mode");
+      else renderLesson();
+    });
+  </script>
+</body>
+</html>
